@@ -31,7 +31,7 @@
       background: transparent;
     }
 
-    /* 1. Imágenes sin recortar y con fondo limpio */
+    /* Imágenes sin recortar y con fondo limpio */
     .img-pequena {
       height: 95px;
       width: 100%;
@@ -120,13 +120,11 @@
       background-color: #0b5ed7 !important;
     }
 
-    /* Fondo más suave para las fotos (evita el blanco brillante y el doble recuadro) */
     .modo-oscuro .img-pequena,
     .modo-oscuro .card-img-top {
       background-color: #f1f5f9 !important;
     }
 
-    /* Mejora de contraste en textos y precios */
     .modo-oscuro .text-primary {
       color: #6ea8fe !important;
     }
@@ -136,7 +134,6 @@
       color: #adb5bd !important;
     }
 
-    /* Buscador y selector de orden */
     .modo-oscuro input,
     .modo-oscuro select,
     .modo-oscuro .modal-content {
@@ -149,7 +146,6 @@
       color: #9aa0a6 !important;
     }
 
-    /* Píldoras de categorías en el panel lateral */
     .modo-oscuro #contenedor_categorias .form-check {
       background-color: #2b3035 !important;
       border: 1px solid #495057;
@@ -159,7 +155,6 @@
       color: #e9ecef !important;
     }
 
-    /* Switch Solo en oferta en modo oscuro */
     .modo-oscuro #caja_filtro_ofertas {
       background-color: #2b3035 !important;
       border-color: #495057 !important;
@@ -169,13 +164,11 @@
       color: #ff6b6b !important;
     }
 
-    /* Caja de subir imagen (Modo Admin) */
     .modo-oscuro .bg-light {
       background-color: #2b3035 !important;
       border-color: #495057 !important;
     }
 
-    /* Footer */
     .modo-oscuro .footer-tienda {
       background-color: #181b1f !important;
       border-color: #2f353d !important;
@@ -255,7 +248,7 @@
           <div class="card-body p-3 p-md-4">
             <h6 class="card-title fw-bold text-primary mb-2">Buscador</h6>
             <input type="text" id="texto_busqueda" class="form-control form-control-sm mb-3 rounded-pill px-3"
-              placeholder="Ej: leche..." onkeyup="filtrarProductos()">
+              placeholder="Ej: leche..." oninput="buscarConRetraso()">
 
             <h6 class="form-label fw-bold text-secondary mb-2" style="font-size: 13px;">Categorías:</h6>
             <div id="contenedor_categorias" class="scroll-horizontal">
@@ -278,13 +271,16 @@
         <h6 class="mb-2 fw-bold text-danger ps-1">🔥 Promociones Destacadas</h6>
         <div id="contenedor_destacados" class="scroll-horizontal mb-4"></div>
 
-        <!-- Cabecera de productos + Filtro Ordenar por -->
+        <!-- Cabecera de productos + Contador + Filtro Ordenar por -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 ps-1">
-          <h6 class="mb-0 fw-bold text-primary">📦 Todos Nuestros Productos</h6>
+          <div class="d-flex align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-primary">📦 Todos Nuestros Productos</h6>
+            <span id="contador_productos" class="badge bg-secondary rounded-pill" style="font-size: 11px;"></span>
+          </div>
           <div class="d-flex align-items-center gap-2">
             <label for="selector_orden" class="text-secondary fw-bold mb-0" style="font-size: 12px;">Ordenar:</label>
-            <select id="selector_orden" class="form-select form-select-sm rounded-pill" style="width: auto; font-size: 12px;"
-              onchange="filtrarProductos()">
+            <select id="selector_orden" class="form-select form-select-sm rounded-pill"
+              style="width: auto; font-size: 12px;" onchange="filtrarProductos()">
               <option value="az">Nombre (A - Z)</option>
               <option value="menor_precio">Menor precio</option>
               <option value="mayor_precio">Mayor precio</option>
@@ -292,8 +288,16 @@
           </div>
         </div>
 
-        <div id="contenedor_productos" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-4 pb-5">
+        <div id="contenedor_productos" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-4 pb-3">
           <p class="ms-3" style="font-size: 13px;">Cargando catálogo...</p>
+        </div>
+
+        <!-- Botón de paginación para soportar 200+ productos con fluidez -->
+        <div id="contenedor_ver_mas" class="text-center pb-5" style="display: none;">
+          <button id="btn_ver_mas" class="btn btn-outline-primary rounded-pill px-4 fw-bold"
+            onclick="cargarMasProductos()">
+            Ver más productos
+          </button>
         </div>
       </div>
 
@@ -317,8 +321,10 @@
           <div class="fw-bold text-secondary mb-2" style="font-size: 12px;">Medios de pago aceptados en local:</div>
           <div class="d-flex flex-wrap justify-content-center justify-content-md-end gap-2">
             <span class="pill-pago badge bg-light text-dark border rounded-pill px-3 py-2 fw-normal">💵 Efectivo</span>
-            <span class="pill-pago badge bg-light text-dark border rounded-pill px-3 py-2 fw-normal">💳 Débito / Crédito</span>
-            <span class="pill-pago badge bg-light text-dark border rounded-pill px-3 py-2 fw-normal">📲 Transferencia</span>
+            <span class="pill-pago badge bg-light text-dark border rounded-pill px-3 py-2 fw-normal">💳 Débito /
+              Crédito</span>
+            <span class="pill-pago badge bg-light text-dark border rounded-pill px-3 py-2 fw-normal">📲
+              Transferencia</span>
           </div>
         </div>
       </div>
@@ -332,7 +338,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 
   <script>
-    // Placeholder limpio en SVG (no depende de archivos externos ni muestra "Image Not Found")
+    // Placeholder limpio en SVG
     const IMAGEN_SIN_FOTO = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
       "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'>" +
       "<rect width='300' height='200' fill='#f1f5f9'/>" +
@@ -342,6 +348,14 @@
       "<text x='150' y='138' text-anchor='middle' font-family='Arial, sans-serif' font-size='14' fill='#64748b'>Sin imagen</text>" +
       "</svg>"
     );
+
+    const PRODUCTOS_POR_PAGINA = 24;
+    let listaGlobal = [];
+    let listaFiltradaGlobal = [];
+    let cantidadMostrada = 0;
+    let esAdmin = false;
+    let temaOscuro = false;
+    let temporizadorBusqueda = null;
 
     // Formato de pesos chilenos con punto ($4.646)
     function formatearPrecio(valor) {
@@ -365,7 +379,11 @@
       return Number(prod.precio) || 0;
     }
 
-    let temaOscuro = false;
+    // Debounce: espera 200ms al escribir en el buscador para mantener fluidez con 200+ productos
+    function buscarConRetraso() {
+      clearTimeout(temporizadorBusqueda);
+      temporizadorBusqueda = setTimeout(filtrarProductos, 200);
+    }
 
     function cambiarTema() {
       let cuerpo = document.body;
@@ -377,15 +395,11 @@
         botonPc.innerText = "Modo Claro";
         botonMovil.innerText = "Modo Claro";
         temaOscuro = true;
-        return;
-      }
-
-      if (temaOscuro == true) {
+      } else {
         cuerpo.classList.remove("modo-oscuro");
         botonPc.innerText = "Modo Oscuro";
         botonMovil.innerText = "Modo Oscuro";
         temaOscuro = false;
-        return;
       }
     }
 
@@ -400,9 +414,6 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    let listaGlobal = [];
-    let esAdmin = false;
-
     // --- SISTEMA DE AUTENTICACIÓN ---
     firebase.auth().onAuthStateChanged(function (usuario) {
       let btnMovil = document.getElementById("btn-login-movil");
@@ -410,13 +421,10 @@
 
       if (usuario) {
         esAdmin = true;
-
         btnMovil.innerText = "🔓";
         btnPc.innerText = "🔓";
-
         btnMovil.removeAttribute("data-bs-toggle");
         btnPc.removeAttribute("data-bs-toggle");
-
         btnMovil.onclick = cerrarSesion;
         btnPc.onclick = cerrarSesion;
 
@@ -424,16 +432,12 @@
         if (miModal != null) {
           miModal.hide();
         }
-
       } else {
         esAdmin = false;
-
         btnMovil.innerText = "🔒";
         btnPc.innerText = "🔒";
-
         btnMovil.setAttribute("data-bs-toggle", "modal");
         btnPc.setAttribute("data-bs-toggle", "modal");
-
         btnMovil.onclick = null;
         btnPc.onclick = null;
       }
@@ -446,7 +450,7 @@
       let clave = document.getElementById("clave-admin").value;
 
       firebase.auth().signInWithEmailAndPassword(correo, clave)
-        .then(function (credencial) {
+        .then(function () {
           document.getElementById("error-login").style.display = "none";
           document.getElementById("email-admin").value = "";
           document.getElementById("clave-admin").value = "";
@@ -459,8 +463,7 @@
     }
 
     function cerrarSesion() {
-      let confirmacion = confirm("¿Deseas cerrar la sesión de administrador?");
-      if (confirmacion == true) {
+      if (confirm("¿Deseas cerrar la sesión de administrador?")) {
         firebase.auth().signOut();
       }
     }
@@ -473,12 +476,12 @@
         let datos = doc.data();
         listaGlobal.push({
           id: doc.id,
-          nombre: datos.nombre,
-          precio: datos.precio,
-          precio_descuento: datos.precio_descuento,
-          stock: datos.stock,
-          categoria: datos.categoria,
-          imagen: datos.imagen
+          nombre: datos.nombre || "",
+          precio: Number(datos.precio) || 0,
+          precio_descuento: Number(datos.precio_descuento) || 0,
+          stock: Number(datos.stock) || 0,
+          categoria: datos.categoria || "General",
+          imagen: datos.imagen || ""
         });
       });
 
@@ -488,206 +491,173 @@
     });
 
     function mostrarDestacados(lista) {
-      let htmlDestacados = "";
-      let categoriasUnicas = [];
-      let i = 0;
+      let mejoresPorCategoria = {};
 
-      while (i < lista.length) {
-        let cat = lista[i].categoria;
-        let existe = false;
-        let j = 0;
+      for (let i = 0; i < lista.length; i++) {
+        let prod = lista[i];
+        if (prod.precio_descuento > 0 && prod.precio_descuento < prod.precio) {
+          let descuento = prod.precio - prod.precio_descuento;
+          let cat = prod.categoria || "General";
 
-        while (j < categoriasUnicas.length) {
-          if (categoriasUnicas[j] == cat) {
-            existe = true;
-          }
-          j = j + 1;
-        }
-
-        if (existe == false) {
-          if (cat != undefined) {
-            categoriasUnicas.push(cat);
+          if (!mejoresPorCategoria[cat] || descuento > mejoresPorCategoria[cat].descuento) {
+            mejoresPorCategoria[cat] = { prod: prod, descuento: descuento };
           }
         }
-        i = i + 1;
       }
 
-      let k = 0;
-      let productosOferta = [];
+      let partes = [];
+      let claves = Object.keys(mejoresPorCategoria);
 
-      while (k < categoriasUnicas.length) {
-        let categoriaActual = categoriasUnicas[k];
-        let p = 0;
-        let mejorProducto = null;
-        let mayorDescuento = 0;
-
-        while (p < lista.length) {
-          let prod = lista[p];
-          if (prod.categoria == categoriaActual) {
-            if (prod.precio_descuento != undefined) {
-              if (prod.precio_descuento > 0) {
-                if (prod.precio_descuento < prod.precio) {
-                  let descuento = prod.precio - prod.precio_descuento;
-                  if (descuento > mayorDescuento) {
-                    mayorDescuento = descuento;
-                    mejorProducto = prod;
-                  }
-                }
-              }
-            }
-          }
-          p = p + 1;
-        }
-
-        if (mejorProducto != null) {
-          productosOferta.push(mejorProducto);
-        }
-        k = k + 1;
-      }
-
-      let m = 0;
-      while (m < productosOferta.length) {
-        let prod = productosOferta[m];
-        let rutaImagen = IMAGEN_SIN_FOTO;
-
-        if (prod.imagen != undefined && prod.imagen != "") {
-          rutaImagen = prod.imagen;
-        }
-
+      for (let k = 0; k < claves.length; k++) {
+        let prod = mejoresPorCategoria[claves[k]].prod;
+        let rutaImagen = prod.imagen ? prod.imagen : IMAGEN_SIN_FOTO;
         let porcentaje = calcularPorcentaje(prod.precio, prod.precio_descuento);
 
-        htmlDestacados = htmlDestacados + "<div class='card shadow-sm border-0 rounded-4 position-relative overflow-hidden' style='width: 130px; flex-shrink: 0;'>";
-        htmlDestacados = htmlDestacados + "<span class='position-absolute top-0 start-0 badge bg-danger rounded-pill shadow-sm m-1' style='font-size: 10px; z-index: 2;'>-" + porcentaje + "%</span>";
-        htmlDestacados = htmlDestacados + "<img src='" + rutaImagen + "' class='card-img-top img-pequena p-2' onerror=\"this.src=IMAGEN_SIN_FOTO\">";
-        htmlDestacados = htmlDestacados + "<div class='card-body p-2 text-center'>";
-        htmlDestacados = htmlDestacados + "<h6 class='card-title text-truncate mb-0' style='font-size: 11px;'>" + prod.nombre + "</h6>";
-        htmlDestacados = htmlDestacados + "<small class='text-decoration-line-through text-muted d-block' style='font-size: 10px;'>" + formatearPrecio(prod.precio) + "</small>";
-        htmlDestacados = htmlDestacados + "<p class='card-text fw-bold text-danger mb-0' style='font-size: 14px;'>" + formatearPrecio(prod.precio_descuento) + "</p>";
-        htmlDestacados = htmlDestacados + "</div></div>";
-
-        m = m + 1;
+        partes.push(
+          "<div class='card shadow-sm border-0 rounded-4 position-relative overflow-hidden' style='width: 130px; flex-shrink: 0;'>" +
+          "<span class='position-absolute top-0 start-0 badge bg-danger rounded-pill shadow-sm m-1' style='font-size: 10px; z-index: 2;'>-" + porcentaje + "%</span>" +
+          "<img src='" + rutaImagen + "' loading='lazy' decoding='async' class='card-img-top img-pequena p-2' onerror=\"this.src=IMAGEN_SIN_FOTO\">" +
+          "<div class='card-body p-2 text-center'>" +
+          "<h6 class='card-title text-truncate mb-0' style='font-size: 11px;'>" + prod.nombre + "</h6>" +
+          "<small class='text-decoration-line-through text-muted d-block' style='font-size: 10px;'>" + formatearPrecio(prod.precio) + "</small>" +
+          "<p class='card-text fw-bold text-danger mb-0' style='font-size: 14px;'>" + formatearPrecio(prod.precio_descuento) + "</p>" +
+          "</div></div>"
+        );
       }
 
-      if (productosOferta.length == 0) {
-        htmlDestacados = "<p class='text-secondary' style='font-size: 13px; margin-left: 10px;'>No hay promociones activas hoy.</p>";
+      if (partes.length == 0) {
+        document.getElementById("contenedor_destacados").innerHTML =
+          "<p class='text-secondary' style='font-size: 13px; margin-left: 10px;'>No hay promociones activas hoy.</p>";
+      } else {
+        document.getElementById("contenedor_destacados").innerHTML = partes.join("");
       }
-
-      document.getElementById("contenedor_destacados").innerHTML = htmlDestacados;
     }
 
-    function mostrarProductosEnPantalla(lista) {
-      let htmlFinal = "";
-      let i = 0;
+    function construirTarjetaProducto(prod) {
+      let textoStock = "";
+      let claseAgotado = "";
 
-      if (lista.length == 0) {
-        document.getElementById("contenedor_productos").innerHTML =
+      if (prod.stock <= 0) {
+        textoStock = "<span class='badge bg-secondary mt-1 py-1 px-2 rounded-pill' style='font-size: 10px;'>❌ Agotado</span>";
+        claseAgotado = "tarjeta-agotada";
+      } else if (prod.stock <= 5) {
+        textoStock = "<span class='badge bg-warning text-dark mt-1 py-1 px-2 rounded-pill' style='font-size: 10px;'>⚠️ Últimas " + prod.stock + " uds</span>";
+      } else {
+        textoStock = "<span class='badge bg-success mt-1 py-1 px-2 rounded-pill' style='font-size: 10px;'>✔ Disponible (" + prod.stock + ")</span>";
+      }
+
+      let rutaImagen = prod.imagen ? prod.imagen : IMAGEN_SIN_FOTO;
+      let idDeLaImagen = "imagen_producto_" + prod.id;
+
+      let tieneOferta = prod.precio_descuento > 0 && prod.precio_descuento < prod.precio;
+      let porcentaje = tieneOferta ? calcularPorcentaje(prod.precio, prod.precio_descuento) : 0;
+
+      let bloqueOfertaBadge = tieneOferta
+        ? "<span class='position-absolute top-0 end-0 badge bg-danger rounded-pill shadow-sm m-2' style='font-size: 11px; z-index: 2;'>-" + porcentaje + "%</span>"
+        : "";
+
+      let bloquePrecio = tieneOferta
+        ? "<div class='mb-auto'>" +
+          "<small class='text-decoration-line-through text-muted d-block' style='font-size: 12px;'>" + formatearPrecio(prod.precio) + "</small>" +
+          "<h4 class='text-danger fw-bold mb-0 texto-precio'>" + formatearPrecio(prod.precio_descuento) + "</h4>" +
+          "</div>"
+        : "<h4 class='text-primary fw-bold mb-auto texto-precio'>" + formatearPrecio(prod.precio) + "</h4>";
+
+      let bloqueAdmin = "";
+      if (esAdmin == true) {
+        bloqueAdmin =
+          "<div class='mt-2 p-1 bg-light rounded border'>" +
+          "<label class='form-label mb-0 text-secondary' style='font-size: 10px; font-weight: bold;'>Cambiar Imagen:</label>" +
+          "<input type='file' accept='image/*' class='form-control form-control-sm mb-1' style='font-size: 10px; padding: 2px;' onchange='mostrarNuevaImagen(this, \"" + idDeLaImagen + "\", \"" + prod.id + "\")'>" +
+          "<button class='btn btn-danger btn-sm w-100 fw-bold' style='font-size: 10px; padding: 2px;' onclick='borrarImagen(\"" + idDeLaImagen + "\", \"" + prod.id + "\")'>Quitar Imagen</button>" +
+          "</div>";
+      }
+
+      return (
+        "<div class='col'>" +
+        "<div class='card shadow-sm h-100 border-0 rounded-4 position-relative overflow-hidden " + claseAgotado + "'>" +
+        bloqueOfertaBadge +
+        "<img id='" + idDeLaImagen + "' src='" + rutaImagen + "' loading='lazy' decoding='async' class='card-img-top p-2' onerror=\"this.src=IMAGEN_SIN_FOTO\">" +
+        "<div class='card-body d-flex flex-column p-2 p-md-3'>" +
+        "<small class='text-secondary text-uppercase fw-bold text-truncate' style='font-size: 10px;'>" + prod.categoria + "</small>" +
+        "<h5 class='card-title texto-titulo mt-1 mb-1 text-truncate' title='" + prod.nombre + "'>" + prod.nombre + "</h5>" +
+        bloquePrecio +
+        "<div>" + textoStock + "</div>" +
+        bloqueAdmin +
+        "</div></div></div>"
+      );
+    }
+
+    function renderizarLoteProductos(esCargaAdicional) {
+      let contenedor = document.getElementById("contenedor_productos");
+      let cajaVerMas = document.getElementById("contenedor_ver_mas");
+      let btnVerMas = document.getElementById("btn_ver_mas");
+      let contador = document.getElementById("contador_productos");
+
+      if (listaFiltradaGlobal.length == 0) {
+        contenedor.innerHTML =
           "<div class='col-12'><p class='text-secondary ms-1' style='font-size: 13px;'>No se encontraron productos con ese filtro.</p></div>";
+        cajaVerMas.style.display = "none";
+        contador.innerText = "0";
         return;
       }
 
-      while (i < lista.length) {
-        let prod = lista[i];
-        let textoStock = "";
-        let claseAgotado = "";
+      let inicio = esCargaAdicional ? cantidadMostrada : 0;
+      let fin = Math.min(inicio + PRODUCTOS_POR_PAGINA, listaFiltradaGlobal.length);
+      let partes = [];
 
-        // Estados de stock visuales
-        if (prod.stock <= 0) {
-          textoStock = "<span class='badge bg-secondary mt-1 py-1 px-2 rounded-pill' style='font-size: 10px;'>❌ Agotado</span>";
-          claseAgotado = "tarjeta-agotada";
-        } else if (prod.stock <= 5) {
-          textoStock = "<span class='badge bg-warning text-dark mt-1 py-1 px-2 rounded-pill' style='font-size: 10px;'>⚠️ Últimas " + prod.stock + " uds</span>";
-        } else {
-          textoStock = "<span class='badge bg-success mt-1 py-1 px-2 rounded-pill' style='font-size: 10px;'>✔ Disponible (" + prod.stock + ")</span>";
-        }
-
-        let rutaImagen = IMAGEN_SIN_FOTO;
-        if (prod.imagen != undefined && prod.imagen != "") {
-          rutaImagen = prod.imagen;
-        }
-
-        let idDeLaImagen = "imagen_producto_" + i;
-
-        let tieneOferta = false;
-        let porcentaje = 0;
-        if (prod.precio_descuento != undefined && prod.precio_descuento > 0 && prod.precio_descuento < prod.precio) {
-          tieneOferta = true;
-          porcentaje = calcularPorcentaje(prod.precio, prod.precio_descuento);
-        }
-
-        htmlFinal = htmlFinal + "<div class='col'>";
-        htmlFinal = htmlFinal + "<div class='card shadow-sm h-100 border-0 rounded-4 position-relative overflow-hidden " + claseAgotado + "'>";
-
-        if (tieneOferta == true) {
-          htmlFinal = htmlFinal + "<span class='position-absolute top-0 end-0 badge bg-danger rounded-pill shadow-sm m-2' style='font-size: 11px; z-index: 2;'>-" + porcentaje + "%</span>";
-        }
-
-        htmlFinal = htmlFinal + "<img id='" + idDeLaImagen + "' src='" + rutaImagen + "' class='card-img-top p-2' onerror=\"this.src=IMAGEN_SIN_FOTO\">";
-        htmlFinal = htmlFinal + "<div class='card-body d-flex flex-column p-2 p-md-3'>";
-
-        let nombreCategoria = "General";
-        if (prod.categoria != undefined) {
-          nombreCategoria = prod.categoria;
-        }
-
-        htmlFinal = htmlFinal + "<small class='text-secondary text-uppercase fw-bold text-truncate' style='font-size: 10px;'>" + nombreCategoria + "</small>";
-        htmlFinal = htmlFinal + "<h5 class='card-title texto-titulo mt-1 mb-1 text-truncate' title='" + prod.nombre + "'>" + prod.nombre + "</h5>";
-
-        if (tieneOferta == true) {
-          htmlFinal = htmlFinal + "<div class='mb-auto'>";
-          htmlFinal = htmlFinal + "<small class='text-decoration-line-through text-muted d-block' style='font-size: 12px;'>" + formatearPrecio(prod.precio) + "</small>";
-          htmlFinal = htmlFinal + "<h4 class='text-danger fw-bold mb-0 texto-precio'>" + formatearPrecio(prod.precio_descuento) + "</h4>";
-          htmlFinal = htmlFinal + "</div>";
-        } else {
-          htmlFinal = htmlFinal + "<h4 class='text-primary fw-bold mb-auto texto-precio'>" + formatearPrecio(prod.precio) + "</h4>";
-        }
-
-        htmlFinal = htmlFinal + "<div>" + textoStock + "</div>";
-
-        if (esAdmin == true) {
-          htmlFinal = htmlFinal + "<div class='mt-2 p-1 bg-light rounded border'>";
-          htmlFinal = htmlFinal + "<label class='form-label mb-0 text-secondary' style='font-size: 10px; font-weight: bold;'>Cambiar Imagen:</label>";
-          htmlFinal = htmlFinal + "<input type='file' accept='image/*' class='form-control form-control-sm mb-1' style='font-size: 10px; padding: 2px;' onchange='mostrarNuevaImagen(this, \"" + idDeLaImagen + "\", \"" + prod.id + "\")'>";
-          htmlFinal = htmlFinal + "<button class='btn btn-danger btn-sm w-100 fw-bold' style='font-size: 10px; padding: 2px;' onclick='borrarImagen(\"" + idDeLaImagen + "\", \"" + prod.id + "\")'>Quitar Imagen</button>";
-          htmlFinal = htmlFinal + "</div>";
-        }
-
-        htmlFinal = htmlFinal + "</div></div></div>";
-
-        i = i + 1;
+      for (let i = inicio; i < fin; i++) {
+        partes.push(construirTarjetaProducto(listaFiltradaGlobal[i]));
       }
 
-      document.getElementById("contenedor_productos").innerHTML = htmlFinal;
+      if (esCargaAdicional) {
+        contenedor.insertAdjacentHTML("beforeend", partes.join(""));
+      } else {
+        contenedor.innerHTML = partes.join("");
+      }
+
+      cantidadMostrada = fin;
+      contador.innerText = cantidadMostrada + " de " + listaFiltradaGlobal.length;
+
+      let restantes = listaFiltradaGlobal.length - cantidadMostrada;
+      if (restantes > 0) {
+        cajaVerMas.style.display = "block";
+        btnVerMas.innerText = "Ver más productos (" + restantes + " restantes)";
+      } else {
+        cajaVerMas.style.display = "none";
+      }
+    }
+
+    function cargarMasProductos() {
+      renderizarLoteProductos(true);
     }
 
     function llenarComboboxCategorias(lista) {
-      let categoriasUnicas = [];
-      let i = 0;
-
-      while (i < lista.length) {
-        let cat = lista[i].categoria;
-        let existe = false;
-        let j = 0;
-
-        while (j < categoriasUnicas.length) {
-          if (categoriasUnicas[j] == cat) {
-            existe = true;
-          }
-          j = j + 1;
+      // Guardar categorías ya marcadas para no perder el filtro al recibir actualizaciones en vivo
+      let checksPrevios = document.getElementsByClassName("check-categoria");
+      let seleccionadas = {};
+      for (let c = 0; c < checksPrevios.length; c++) {
+        if (checksPrevios[c].checked) {
+          seleccionadas[checksPrevios[c].value] = true;
         }
-
-        if (existe == false) {
-          if (cat != undefined) {
-            categoriasUnicas.push(cat);
-          }
-        }
-        i = i + 1;
       }
+
+      let categoriasSet = {};
+      for (let i = 0; i < lista.length; i++) {
+        if (lista[i].categoria) {
+          categoriasSet[lista[i].categoria] = true;
+        }
+      }
+
+      let categoriasUnicas = Object.keys(categoriasSet).sort(function (a, b) {
+        return a.localeCompare(b, "es");
+      });
 
       let contenedor = document.getElementById("contenedor_categorias");
       contenedor.innerHTML = "";
 
-      let k = 0;
-      while (k < categoriasUnicas.length) {
+      for (let k = 0; k < categoriasUnicas.length; k++) {
+        let nombreCat = categoriasUnicas[k];
         let div = document.createElement("div");
         div.className = "form-check form-check-inline m-0 mb-md-2 flex-shrink-0";
         div.style.backgroundColor = "#e9ecef";
@@ -696,7 +666,8 @@
 
         let checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.value = categoriasUnicas[k];
+        checkbox.value = nombreCat;
+        checkbox.checked = seleccionadas[nombreCat] == true;
         checkbox.className = "form-check-input check-categoria";
         checkbox.style.marginLeft = "-18px";
         checkbox.onclick = filtrarProductos;
@@ -704,62 +675,46 @@
         let label = document.createElement("label");
         label.className = "form-check-label text-secondary fw-bold";
         label.style.fontSize = "12px";
-        let texto = document.createTextNode(categoriasUnicas[k]);
+        label.appendChild(document.createTextNode(nombreCat));
 
-        label.appendChild(texto);
         div.appendChild(checkbox);
         div.appendChild(label);
         contenedor.appendChild(div);
-
-        k = k + 1;
       }
     }
 
     function filtrarProductos() {
-      let textoIngresado = document.getElementById("texto_busqueda").value.toLowerCase();
+      let textoIngresado = document.getElementById("texto_busqueda").value.toLowerCase().trim();
       let ordenSeleccionado = document.getElementById("selector_orden").value;
       let soloOfertas = document.getElementById("filtro_ofertas").checked;
       let checks = document.getElementsByClassName("check-categoria");
-      let categoriasSeleccionadas = [];
-      let c = 0;
+      let categoriasSeleccionadas = {};
+      let hayCategoriasMarcadas = false;
 
-      while (c < checks.length) {
-        if (checks[c].checked == true) {
-          categoriasSeleccionadas.push(checks[c].value);
+      for (let c = 0; c < checks.length; c++) {
+        if (checks[c].checked) {
+          categoriasSeleccionadas[checks[c].value] = true;
+          hayCategoriasMarcadas = true;
         }
-        c = c + 1;
       }
 
       let listaFiltrada = [];
-      let i = 0;
-
-      while (i < listaGlobal.length) {
+      for (let i = 0; i < listaGlobal.length; i++) {
         let prod = listaGlobal[i];
-        let coincideNombre = prod.nombre.toLowerCase().includes(textoIngresado);
-        let coincideCategoria = categoriasSeleccionadas.length == 0;
 
-        if (categoriasSeleccionadas.length > 0) {
-          let j = 0;
-          while (j < categoriasSeleccionadas.length) {
-            if (prod.categoria == categoriasSeleccionadas[j]) {
-              coincideCategoria = true;
-            }
-            j = j + 1;
-          }
+        if (textoIngresado && !prod.nombre.toLowerCase().includes(textoIngresado)) {
+          continue;
+        }
+        if (hayCategoriasMarcadas && !categoriasSeleccionadas[prod.categoria]) {
+          continue;
+        }
+        if (soloOfertas && !(prod.precio_descuento > 0 && prod.precio_descuento < prod.precio)) {
+          continue;
         }
 
-        let pasaOferta = true;
-        if (soloOfertas == true) {
-          pasaOferta = (prod.precio_descuento != undefined && prod.precio_descuento > 0 && prod.precio_descuento < prod.precio);
-        }
-
-        if (coincideNombre && coincideCategoria && pasaOferta) {
-          listaFiltrada.push(prod);
-        }
-        i = i + 1;
+        listaFiltrada.push(prod);
       }
 
-      // Aplicar orden seleccionado
       if (ordenSeleccionado == "az") {
         listaFiltrada.sort(function (a, b) {
           return a.nombre.localeCompare(b.nombre, "es");
@@ -774,31 +729,64 @@
         });
       }
 
-      mostrarProductosEnPantalla(listaFiltrada);
+      listaFiltradaGlobal = listaFiltrada;
+      cantidadMostrada = 0;
+      renderizarLoteProductos(false);
     }
 
+    // Comprime automáticamente la foto antes de guardarla en Firestore (máx 300x300 px, JPEG 72%)
     function mostrarNuevaImagen(input, idDeLaImagen, idProducto) {
-      if (input.files.length > 0) {
-        let archivoSeleccionado = input.files[0];
-        let lector = new FileReader();
+      if (input.files.length == 0) return;
 
-        lector.onload = function (evento) {
+      let archivoSeleccionado = input.files[0];
+      let lector = new FileReader();
+
+      lector.onload = function (evento) {
+        let img = new Image();
+        img.onload = function () {
+          let maxLado = 300;
+          let ancho = img.width;
+          let alto = img.height;
+
+          if (ancho > alto && ancho > maxLado) {
+            alto = Math.round((alto * maxLado) / ancho);
+            ancho = maxLado;
+          } else if (alto >= ancho && alto > maxLado) {
+            ancho = Math.round((ancho * maxLado) / alto);
+            alto = maxLado;
+          }
+
+          let canvas = document.createElement("canvas");
+          canvas.width = ancho;
+          canvas.height = alto;
+          let ctx = canvas.getContext("2d");
+
+          // Fondo blanco por si suben PNG con transparencia
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, ancho, alto);
+          ctx.drawImage(img, 0, 0, ancho, alto);
+
+          let imagenComprimida = canvas.toDataURL("image/jpeg", 0.72);
           let imagenHTML = document.getElementById(idDeLaImagen);
-          let imagenConvertida = evento.target.result;
-          imagenHTML.src = imagenConvertida;
+          if (imagenHTML) {
+            imagenHTML.src = imagenComprimida;
+          }
 
           db.collection("productos").doc(idProducto).update({
-            imagen: imagenConvertida
+            imagen: imagenComprimida
           });
         };
+        img.src = evento.target.result;
+      };
 
-        lector.readAsDataURL(archivoSeleccionado);
-      }
+      lector.readAsDataURL(archivoSeleccionado);
     }
 
     function borrarImagen(idDeLaImagen, idProducto) {
       let imagenHTML = document.getElementById(idDeLaImagen);
-      imagenHTML.src = IMAGEN_SIN_FOTO;
+      if (imagenHTML) {
+        imagenHTML.src = IMAGEN_SIN_FOTO;
+      }
 
       db.collection("productos").doc(idProducto).update({
         imagen: ""
